@@ -1,0 +1,93 @@
+### ms-transacciones (puerto 8081) · Requiere ms-usuarios encendido para publicar lotes
+
+### 1. Catálogo (lo usa CatalogoViewModel de la app)
+GET http://localhost:8081/api/catalogo
+
+### 2. Catálogo filtrado por GPS: radio de 5 km desde Valparaíso
+GET http://localhost:8081/api/catalogo?lat=-33.0458&lon=-71.6197&radioKm=5
+
+### 3. RF-06: desglose de comisión 10 % (5000 -> 500 -> 5500)
+GET http://localhost:8081/api/lotes/simular-precio?montoLiquido=5000
+
+### 4. API EXTERNA: buscar producto por código de barras en Open Food Facts
+GET http://localhost:8081/api/productos-externos/3017620422003
+
+### 5. Publicar lote con foto y código de barras (consulta ms-usuarios + Open Food Facts) -> 201
+POST http://localhost:8081/api/lotes
+Content-Type: application/json
+
+{
+  "idProveedor": 1,
+  "nombre": "Crema de avellanas 400 g",
+  "descripcion": "Frasco sellado, sobrestock",
+  "categoria": "ABARROTES_ENVASADOS",
+  "stock": 12,
+  "montoLiquido": 2500,
+  "precioNormal": 5490,
+  "fechaCaducidad": "31/12/2027",
+  "vigenciaHoras": 8,
+  "codigoBarras": "3017620422003",
+  "fotoBase64": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDNooorkPPP/9k="
+}
+
+### 6. RF-04: alimento fresco -> 400
+POST http://localhost:8081/api/lotes
+Content-Type: application/json
+
+{ "idProveedor": 1, "nombre": "Pollo entero", "descripcion": "Bandeja", "categoria": "CONGELADOS",
+  "stock": 3, "montoLiquido": 3000, "precioNormal": 6000, "fechaCaducidad": "31/12/2027", "vigenciaHoras": 4 }
+
+### 7. Comercio pendiente de validación (id 3) -> 403
+POST http://localhost:8081/api/lotes
+Content-Type: application/json
+
+{ "idProveedor": 3, "nombre": "Caja de tornillos", "descripcion": "200 unidades", "categoria": "FERRETERIA",
+  "stock": 5, "montoLiquido": 2000, "precioNormal": 3990, "fechaCaducidad": "31/12/2030", "vigenciaHoras": 24 }
+
+### 8. Lotes de un comercio / ver uno / ver su foto
+GET http://localhost:8081/api/lotes?idProveedor=1
+
+###
+GET http://localhost:8081/api/lotes/1
+
+###
+GET http://localhost:8081/api/lotes/6/foto
+
+### 9. Editar lote
+PUT http://localhost:8081/api/lotes/1
+Content-Type: application/json
+
+{ "idProveedor": 1, "nombre": "Arroz grado 1 pack x6", "descripcion": "Precio rebajado", "categoria": "ABARROTES_ENVASADOS",
+  "stock": 8, "montoLiquido": 2800, "precioNormal": 5990, "fechaCaducidad": "28/02/2027", "vigenciaHoras": 10 }
+
+### 10. Retirar lote (DELETE lógico)
+DELETE http://localhost:8081/api/lotes/5
+
+### 11. Comprar: generar voucher (mismo JSON que envía CarritoCheckoutViewModel) -> 201
+POST http://localhost:8081/api/vouchers/generar
+Content-Type: application/json
+
+{ "idTransaccionPago": "RES-2026-9912", "idLote": 1, "idProveedor": 101,
+  "compradorNombre": "Usuario Test", "compradorEmail": "test@duocuc.cl",
+  "cantidadUnidades": 1, "montoTotalPagado": 3300.0, "requiereVerificacionMayorEdad": false }
+
+### 12. Validar QR en el comercio (RF-16)
+POST http://localhost:8081/api/vouchers/validar?codigoQr=CS-DEMO-0002&idProveedor=2
+
+### 13. Historial (RF-17) / por comprador / por comercio / por código
+GET http://localhost:8081/api/vouchers
+
+###
+GET http://localhost:8081/api/vouchers/comprador/test@duocuc.cl
+
+###
+GET http://localhost:8081/api/vouchers/proveedor/1
+
+###
+GET http://localhost:8081/api/vouchers/codigo/CS-DEMO-0003
+
+### 14. Cancelar voucher (devuelve el stock)
+PATCH http://localhost:8081/api/vouchers/3/cancelar
+
+### 15. Métricas del panel del comercio
+GET http://localhost:8081/api/proveedores/1/metricas

@@ -1,0 +1,87 @@
+### ms-usuarios (puerto 8082) · En IntelliJ: abre este archivo y presiona ▶ junto a cada petición
+
+### 1. Registro de comprador -> 201
+POST http://localhost:8082/api/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Camila Rojas", "email": "camila@gmail.com", "password": "clave123" }
+
+### 2. Login de comprador (cuenta de ejemplo) -> 200
+POST http://localhost:8082/api/auth/login
+Content-Type: application/json
+
+{ "email": "test@duocuc.cl", "password": "123456" }
+
+### 3. Login con clave incorrecta -> 401
+POST http://localhost:8082/api/auth/login
+Content-Type: application/json
+
+{ "email": "test@duocuc.cl", "password": "otra" }
+
+### 4. Registro de comercio (RUT válido) -> 201
+POST http://localhost:8082/api/proveedores/registro
+Content-Type: application/json
+
+{
+  "rutComercial": "12.345.678-5",
+  "razonSocial": "Distribuidora El Puerto SpA",
+  "nombreFantasia": "Distribuidora El Puerto",
+  "direccionSucursal": "Av. Pedro Montt 1500, Valparaíso",
+  "telefono": "+56912345678",
+  "patenteComercial": "PAT-2026-8890",
+  "email": "puerto@comercio.cl",
+  "password": "comercio123",
+  "latitud": -33.0480,
+  "longitud": -71.6100
+}
+
+### 5. Registro de comercio con RUT inválido -> 400
+POST http://localhost:8082/api/proveedores/registro
+Content-Type: application/json
+
+{ "rutComercial": "12.345.678-9", "razonSocial": "X", "email": "x@x.cl", "password": "abc" }
+
+### 6. Login de comercio (devuelve idProveedor) -> 200
+POST http://localhost:8082/api/auth/login
+Content-Type: application/json
+
+{ "email": "minimarket@costostock.cl", "password": "comercio123" }
+
+### 7. Listar comercios / solo pendientes
+GET http://localhost:8082/api/proveedores
+
+###
+GET http://localhost:8082/api/proveedores?estado=PENDIENTE
+
+### 8. Ver un comercio (es lo que consulta ms-transacciones)
+GET http://localhost:8082/api/proveedores/1
+
+### 9. Editar datos del comercio
+PUT http://localhost:8082/api/proveedores/1
+Content-Type: application/json
+
+{ "telefono": "+56987654321", "horarioAtencion": "08:30 - 21:00" }
+
+### 10. Validar comercio pendiente (administrador)
+PATCH http://localhost:8082/api/proveedores/3/verificacion
+Content-Type: application/json
+
+{ "estado": "VALIDADO" }
+
+### 11. Usuarios: listar, ver, editar, desactivar, eliminar
+GET http://localhost:8082/api/usuarios
+
+###
+GET http://localhost:8082/api/usuarios/1
+
+###
+PUT http://localhost:8082/api/usuarios/1
+Content-Type: application/json
+
+{ "nombre": "Usuario Test Editado" }
+
+###
+PATCH http://localhost:8082/api/usuarios/1/estado?activo=true
+
+###
+DELETE http://localhost:8082/api/usuarios/5
