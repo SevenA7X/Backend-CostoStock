@@ -67,7 +67,7 @@ class LoteServiceTest {
         assertEquals(CategoriaProducto.ABARROTES_ENVASADOS.name, r.categoria)
         assertEquals("ESTIMACION_CATEGORIA", r.fuenteCo2)
         assertEquals(1.2, r.kgCo2Evitado)
-        assertEquals("/api/lotes/50/foto", r.fotoUrl)
+        assertEquals(Datos.FOTO_JPEG, r.fotoBase64)
         assertEquals(EstadoLote.OFERTA_ACTIVA, r.estado)
         assertEquals(LocalDate.now().plusDays(30), guardado.captured.fechaCaducidad.toLocalDate())
     }
@@ -176,6 +176,6 @@ class LoteServiceTest {
 
         assertEquals("image/jpeg", service.foto(1).contentType)
         assertEquals(HttpStatus.NOT_FOUND, assertThrows<ApiException> { service.foto(2) }.status)
-        assertNull(service.obtener(2).fotoUrl)
+        assertNull(service.obtener(2).fotoBase64)
     }
 }

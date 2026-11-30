@@ -50,7 +50,7 @@ data class LoteResponse(
     val direccionRetiro: String,
     val activo: Boolean,
     val estado: EstadoLote,
-    val fotoUrl: String?,
+    val fotoBase64: String?, // <-- CORRECCIÓN: Nombre cambiado para que Android lo lea
     val distanciaKm: Double? = null
 ) {
     companion object {
@@ -92,7 +92,7 @@ data class LoteResponse(
             direccionRetiro = l.direccionRetiro,
             activo = l.activo,
             estado = estadoDe(l, ahora),
-            fotoUrl = if (l.fotoBase64 != null) "/api/lotes/${l.id}/foto" else null,
+            fotoBase64 = l.fotoBase64, // <-- CORRECCIÓN: Pasa la URL de Unsplash tal cual sin alterarla
             distanciaKm = distanciaKm
         )
     }
