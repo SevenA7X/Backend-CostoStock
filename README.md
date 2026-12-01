@@ -142,7 +142,7 @@ cd ms-usuarios;      ..\mvnw.cmd spring-boot:run   # terminal 1 (8082)
 cd ms-transacciones; ..\mvnw.cmd spring-boot:run   # terminal 2 (8081)
 ```
 
-### Bases de datos H2
+### Bases de datos 
 - Consola web: `http://localhost:8082/h2-console` (JDBC `jdbc:h2:file:./data/usuariosdb`) y `http://localhost:8081/h2-console` (JDBC `jdbc:h2:file:./data/transaccionesdb`). Usuario `sa`, sin clave.
 - Para empezar desde cero, detén los servicios y borra las carpetas `ms-usuarios/data` y `ms-transacciones/data`.
 
@@ -168,6 +168,33 @@ cd ms-transacciones; ..\mvnw.cmd spring-boot:run   # terminal 2 (8081)
     adb reverse tcp:8082 tcp:8082
     ```
   - *(Alternativa para emulador: cambiar `localhost` por `10.0.2.2` en `RetrofitClient.kt`).*
+ 
+
+---
+
+## Despliegue en Producción (AWS EC2)
+
+Los microservicios se encuentran desplegados en una instancia **AWS EC2** (Amazon Linux 2023) con IP elástica fija (`184.196.220.78`).
+
+### Servicios y Puertos Activos
+
+| Microservicio | Puerto | Función | URL Base en AWS EC2 |
+| :--- | :---: | :--- | :--- |
+| **`ms-transacciones`** | `8081` | Catálogo geolocalizado, lotes en liquidación y órdenes | `http://184.196.220.78:8081` |
+| **`ms-usuarios`** | `8082` | Registro, inicio de sesión y perfiles de usuario | `http://184.196.220.78:8082` |
+
+### Endpoints de Verificación
+
+* **Listar usuarios:** `GET http://184.196.220.78:8082/api/usuarios`
+* **Catálogo geolocalizado:** `GET http://184.196.220.78:8081/api/catalogo?lat=-33.0472&lon=-71.6127&radioKm=30`
+
+### Compilación y Ejecución en EC2
+# 1. Compilar ambos módulos
+./mvnw clean package -DskipTests
+
+# 2. Ejecutar en segundo plano
+nohup java -jar ms-usuarios/target/ms-usuarios-1.0.0.jar > ms-usuarios/usuarios.log 2>&1 &
+nohup java -jar ms-transacciones/target/ms-transacciones-1.0.0.jar > ms-transacciones/transacciones.log 2>&1 &
 
 ## 6. Captura del APK firmado y `.jks`
 
