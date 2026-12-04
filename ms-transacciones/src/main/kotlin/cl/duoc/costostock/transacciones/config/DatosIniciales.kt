@@ -11,7 +11,7 @@ import org.springframework.boot.CommandLineRunner
 import org.springframework.stereotype.Component
 import java.time.LocalDateTime
 
-// Carga lotes y vouchers de ejemplo la primera vez (si la base está vacía).
+
 @Component
 class DatosIniciales(
     private val lotes: LoteOfertaRepository,

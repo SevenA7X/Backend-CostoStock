@@ -12,7 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Component
 
 // Carga cuentas de ejemplo la primera vez que se inicia (si la base está vacía).
-// Los comercios 1 y 2 coinciden con los lotes de ejemplo de ms-transacciones.
+// Los comercios 1 al 5 coinciden con los 15 lotes del catálogo en ms-transacciones.
 @Component
 class DatosIniciales(
     private val usuarios: UsuarioRepository,
@@ -40,9 +40,21 @@ class DatosIniciales(
         )
         crearComercio(
             email = "ferreteria@costostock.cl", clave = "comercio123", rut = "78.111.222-4",
-            razonSocial = "Ferretería Cerro Alegre EIRL", nombre = "Ferretería Cerro Alegre",
+            razonSocial = "Ferretería Cerro Alegre EIRL", nombre = "Supermercado La Costa",
             direccion = "Templeman 300, Valparaíso", lat = -33.0410, lon = -71.6290,
-            estado = EstadoVerificacion.PENDIENTE
+            estado = EstadoVerificacion.VALIDADO
+        )
+        crearComercio(
+            email = "almacen@costostock.cl", clave = "comercio123", rut = "76.444.555-4",
+            razonSocial = "Almacén Los Pinos SpA", nombre = "Almacén Los Pinos",
+            direccion = "Av. Los Pinos 450, Quilpué", lat = -33.0458, lon = -71.6197,
+            estado = EstadoVerificacion.VALIDADO
+        )
+        crearComercio(
+            email = "panaderia@costostock.cl", clave = "comercio123", rut = "76.555.666-K",
+            razonSocial = "Panadería El Sol Ltda.", nombre = "Panadería El Sol",
+            direccion = "Calle El Sol 890, Quilpué", lat = -33.0472, lon = -71.6127,
+            estado = EstadoVerificacion.VALIDADO
         )
     }
 
